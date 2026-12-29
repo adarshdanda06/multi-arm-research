@@ -1,0 +1,38 @@
+{
+  "run_id": "20261229-194407-delays-8da2f3",
+  "kind": "delays",
+  "config": {
+    "policy_run": "20261229-194138-policy-b57043",
+    "delays": [
+      0,
+      5,
+      10,
+      15
+    ],
+    "seeds": 20,
+    "modes": [
+      "independent"
+    ],
+    "jitter": 0,
+    "exec_every": 10,
+    "workers": 4
+  },
+  "env": {
+    "python": "3.11.18 (main, Oct 26 2026, 15:28:55) [GCC 13.3.0]",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "argv": [
+      "eval_delays.py",
+      "--policy_run",
+      "20261229-194138-policy-b57043",
+      "--seeds",
+      "20",
+      "--delays",
+      "0",
+      "5",
+      "10",
+      "15"
+    ],
+    "pip_freeze": []
+  },
+  "started": "2026-12-29T19:44:07+0000"
+}

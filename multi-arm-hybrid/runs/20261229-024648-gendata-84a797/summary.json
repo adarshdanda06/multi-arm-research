@@ -1,0 +1,13 @@
+{
+  "rows": 13818,
+  "snapshots": 3432,
+  "label_counts": {
+    "healthy": 11290,
+    "dead": 567,
+    "slow": 456,
+    "reach_loss": 463,
+    "dropper": 339,
+    "comm_loss": 325,
+    "stall": 378
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "_note": "LLM detectors. Set enabled to true once the endpoint works. Keys come from the named environment variable, never from this file. Latency numbers are placeholders: fit them from timed calls before reporting.",
+  "llms": [
+    {"name": "qwen2.5-1.5b-local", "enabled": false, "base_url": "http://localhost:11434/v1", "model": "qwen2.5:1.5b", "api_key_env": null,
+     "latency": {"prefill_ms_per_tok": 0.05, "decode_ms_per_tok": 8.0, "overhead_ms": 30}},
+    {"name": "qwen2.5-7b-local", "enabled": false, "base_url": "http://localhost:11434/v1", "model": "qwen2.5:7b", "api_key_env": null,
+     "latency": {"prefill_ms_per_tok": 0.2, "decode_ms_per_tok": 25.0, "overhead_ms": 50}},
+    {"name": "hosted-frontier", "enabled": false, "base_url": "https://YOUR-PROVIDER/v1", "model": "MODEL-NAME", "api_key_env": "LLM_API_KEY",
+     "latency": {"prefill_ms_per_tok": 0.3, "decode_ms_per_tok": 20.0, "overhead_ms": 600}}
+  ]
+}

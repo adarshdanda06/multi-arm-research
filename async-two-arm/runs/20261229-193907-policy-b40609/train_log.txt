@@ -1,0 +1,7 @@
+epoch 0 loss 0.0807
+epoch 10 loss 0.0012
+epoch 20 loss 0.0008
+epoch 30 loss 0.0007
+epoch 40 loss 0.0006
+epoch 50 loss 0.0005
+epoch 59 loss 0.0005
