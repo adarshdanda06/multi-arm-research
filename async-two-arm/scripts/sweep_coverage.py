@@ -12,6 +12,7 @@ p.add_argument("--delays", type=int, nargs="+", default=[0, 5, 10, 15, 20, 25, 3
 p.add_argument("--exec_every", type=int, nargs="+", default=[5, 10])
 p.add_argument("--seeds", type=int, default=50)
 p.add_argument("--workers", type=int, default=4)
+p.add_argument("--stretch", type=int, nargs="+", default=[0], help="0 = hold last action, 1 = slow playback")
 args = p.parse_args()
 
 def load(run):
@@ -28,21 +29,21 @@ def work(job):
     from asim.async_exec import run
     torch.set_num_threads(1)
     cache, envs, out = {}, {}, []
-    for (pr, e, d, seed) in job:
+    for (pr, e, d, seed, st) in job:
         if pr not in cache:
             cache[pr] = load(pr)
         m, shp, cfg = cache[pr]
         task = cfg.get("task", "transfer")
         if task not in envs:
             envs[task] = make_env(task)
-        r = run(envs[task], m, seed, d, d, exec_every=e, use_phase=shp.get("use_phase", False))
+        r = run(envs[task], m, seed, d, d, exec_every=e, use_phase=shp.get("use_phase", False), stretch=bool(st))
         out.append({"policy_run": pr, "task": task, "horizon": shp["horizon"], "train_seed": cfg.get("seed", 0),
-                    "exec_every": e, "delay": d, "seed": seed, "runs_out": int(d + e > shp["horizon"])} | r)
+                    "exec_every": e, "delay": d, "seed": seed, "stretch": st, "runs_out": int(d + e > shp["horizon"])} | r)
     return out
 
 if __name__ == "__main__":
     run_id, path = new_run("coverage", vars(args))
-    jobs = list(itertools.product(args.policy_runs, args.exec_every, args.delays, range(args.seeds)))
+    jobs = list(itertools.product(args.policy_runs, args.exec_every, args.delays, range(args.seeds), args.stretch))
     chunks = [jobs[i::args.workers * 8] for i in range(args.workers * 8)]
     rows = []
     with Pool(args.workers) as pool:
@@ -51,7 +52,7 @@ if __name__ == "__main__":
                 append_jsonl(os.path.join(path, "episodes.jsonl"), r); rows.append(r)
     summ = {}
     for r in rows:
-        k = f'{r["task"]}|H{r["horizon"]}|s{r["train_seed"]}|e{r["exec_every"]}|d{r["delay"]}'
+        k = f'{r["task"]}|H{r["horizon"]}|s{r["train_seed"]}|e{r["exec_every"]}|d{r["delay"]}|st{r["stretch"]}'
         summ.setdefault(k, []).append(r["success"])
     summ = {k: float(np.mean(v)) for k, v in sorted(summ.items())}
     json.dump(summ, open(os.path.join(path, "summary.json"), "w"), indent=1)

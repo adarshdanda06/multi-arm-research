@@ -38,3 +38,16 @@ Run 20261230-020440-coverage-95e572, figure `figures/coverage.png`.
   41% at 200 ms delay, 20% at 300 ms; chunk 30, replan 200 ms: 41% at 400 ms, 23% at 500 ms.
 - Inside the covered region there is a smaller, gradual loss at long delays (chunk 20, replan 100 ms:
   48% at 0 ms to 34% at 400 ms), which is the cost of acting on older observations.
+
+## A simple fix: slow playback instead of freezing (Dec 30, preliminary)
+When an arm would run out of actions before its next chunk lands, play the remaining actions
+more slowly so it keeps moving. Handover, chunk 20, replan every 200 ms, two policies, 100 episodes
+per cell (run 20261230-021000-coverage-5d4e02):
+
+  delay (ms)      0    200   300   400   500   600
+  hold still     40     37    31    25    19    10
+  slow playback  41     37    36    29    23    17
+
+Consistent gain of 4 to 7 points once chunks run out (pooled over 300-600 ms: 21% vs 26%,
+about 1.7 standard errors), so promising but not yet conclusive. Needs more seeds and the
+insertion task.
