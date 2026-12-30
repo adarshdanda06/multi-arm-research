@@ -50,3 +50,58 @@ class HandoverExpert:
 
     def __call__(self, t):
         return np.concatenate([_interp(self.left, t), _interp(self.right, t)])
+
+
+class InsertionExpert:
+    """Right arm picks the peg, left arm picks the socket, then both move toward each
+    other and the peg goes in. Both arms move at once at the end, so timing between the
+    arms matters here (unlike the handover).
+
+    Waypoints for the pick follow the original ALOHA scripted insertion. The original
+    open-loop meet point rarely lands in MuJoCo 3.8, so after the grasp the expert looks
+    up where each object sits in its gripper and plans the meet from that (closed loop
+    once, at t = 230)."""
+    def __init__(self, init_left, init_right, peg_xyz, socket_xyz, noise=0.0, rng=None,
+                 grasp_dz=-0.06, meet_z=0.15, insert_depth=0.09):
+        rng = rng or np.random.default_rng(0)
+        self.meet = np.array([0.0, 0.5, meet_z]) + noise * rng.normal(size=3) * np.array([1, 1, 0.3])
+        self.depth = insert_depth
+        self.qr = qmul(init_right[3:], qaxis([0, 1, 0], -60))
+        self.ql = qmul(init_left[3:], qaxis([0, 1, 0], 60))
+        P = lambda t, xyz, q, g: {"t": t, "xyz": np.asarray(xyz, float), "quat": np.asarray(q, float), "gripper": g}
+        self.P = P
+        s, pg = np.asarray(socket_xyz), np.asarray(peg_xyz)
+        self.left = [P(0, init_left[:3], init_left[3:], 0), P(120, s + [0, 0, 0.08], self.ql, 1),
+                     P(170, s + [0, 0, grasp_dz], self.ql, 1), P(220, s + [0, 0, grasp_dz], self.ql, 0),
+                     P(240, s + [0, 0, 0.08], self.ql, 0)]
+        self.right = [P(0, init_right[:3], init_right[3:], 0), P(120, pg + [0, 0, 0.08], self.qr, 1),
+                      P(170, pg + [0, 0, grasp_dz], self.qr, 1), P(220, pg + [0, 0, grasp_dz], self.qr, 0),
+                      P(240, pg + [0, 0, 0.08], self.qr, 0)]
+        self.planned = False
+
+    def _plan(self, physics):
+        es = physics.data.qpos[16:]
+        peg, sock = es[0:3], es[7:10]
+        oL = physics.data.mocap_pos[0] - sock
+        oR = physics.data.mocap_pos[1] - peg
+        S = self.meet + [-0.05, 0, 0]
+        P = self.P
+        self.left += [P(300, S + oL, self.ql, 0), P(400, S + oL, self.ql, 0)]
+        self.right += [P(300, S + [0.22, 0, 0] + oR, self.qr, 0), P(350, S + [0.13, 0, 0] + oR, self.qr, 0),
+                       P(400, S + [self.depth, 0, 0] + oR, self.qr, 0)]
+        self.planned = True
+
+    def __call__(self, t, physics=None):
+        if t >= 240 and not self.planned:
+            self._plan(physics)
+            self.corr = np.zeros(3)
+        a = np.concatenate([_interp(self.left, t), _interp(self.right, t)])
+        if t >= 300 and physics is not None:
+            # servo the peg onto the socket's axis, using where the objects really are
+            es = physics.data.qpos[16:]
+            peg, sock = es[0:3], es[7:10]
+            gap = 0.22 - (0.22 - self.depth) * min(1.0, (t - 300) / 80.0)
+            err = (sock + [gap, 0, 0]) - peg
+            self.corr = np.clip(self.corr + 0.08 * err, -0.15, 0.15)
+            a[8:11] += self.corr
+        return a

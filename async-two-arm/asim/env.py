@@ -7,7 +7,7 @@ import numpy as np
 from dm_control import mujoco
 from dm_control.rl import control
 from gym_aloha.constants import DT, ASSETS_DIR
-from gym_aloha.tasks.sim_end_effector import TransferCubeEndEffectorTask
+from gym_aloha.tasks.sim_end_effector import TransferCubeEndEffectorTask, InsertionEndEffectorTask
 
 SUBSTEP_HZ = round(1 / DT)   # 50 Hz control
 
@@ -23,25 +23,39 @@ class StateOnlyTransferCube(TransferCubeEndEffectorTask):
         return obs
 
 
-def make_env():
-    physics = mujoco.Physics.from_xml_path(str(ASSETS_DIR / "bimanual_viperx_end_effector_transfer_cube.xml"))
-    return control.Environment(physics, StateOnlyTransferCube(), float("inf"),
-                               control_timestep=DT, n_sub_steps=None, flat_observation=False)
+class StateOnlyInsertion(InsertionEndEffectorTask):
+    def get_observation(self, physics):
+        return StateOnlyTransferCube.get_observation(self, physics)
+
+
+def make_env(task="transfer"):
+    xml = {"transfer": "bimanual_viperx_end_effector_transfer_cube.xml",
+           "insertion": "bimanual_viperx_end_effector_insertion.xml"}[task]
+    t = StateOnlyTransferCube() if task == "transfer" else StateOnlyInsertion()
+    physics = mujoco.Physics.from_xml_path(str(ASSETS_DIR / xml))
+    env = control.Environment(physics, t, float("inf"), control_timestep=DT, n_sub_steps=None, flat_observation=False)
+    env.task_name = task
+    return env
 
 
 def reset(env, seed):
     """Seeded reset. The task draws the cube pose itself, so patch its sampler."""
     import gym_aloha.tasks.sim_end_effector as ee
-    from gym_aloha.utils import sample_box_pose
+    from gym_aloha.utils import sample_box_pose, sample_insertion_pose
     ee.sample_box_pose = lambda seed_=None: sample_box_pose(seed)
+    ee.sample_insertion_pose = lambda seed_=None: sample_insertion_pose(seed)
     return env.reset()
 
 
 def state_vector(ts, physics):
     """Low-dimensional observation: joint positions (14) plus cube position (3)."""
     qpos = ts.observation["qpos"]
-    box = physics.named.data.qpos["red_box_joint"][:3]
-    return np.concatenate([qpos, box]).astype(np.float32)
+    if "red_box_joint" in physics.named.data.qpos.axes.row.names:
+        objs = physics.named.data.qpos["red_box_joint"][:3]
+    else:   # insertion: peg position and socket position
+        es = physics.data.qpos[16:]
+        objs = np.concatenate([es[0:3], es[7:10]])
+    return np.concatenate([qpos, objs]).astype(np.float32)
 
 
 def mocap(physics):

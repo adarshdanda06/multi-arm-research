@@ -23,7 +23,7 @@ def work(job):
     shp = json.load(open(os.path.join(ROOT, "runs", args.policy_run, "policy_shape.json")))
     m = ChunkMLP(shp["obs_dim"], shp["act_dim"], shp["horizon"])
     m.load_state_dict(torch.load(os.path.join(ROOT, "runs", args.policy_run, "policy.pt"))); m.eval()
-    env = make_env()
+    env = make_env(json.load(open(os.path.join(ROOT, "runs", args.policy_run, "run.json")))["config"].get("task", "transfer"))
     out = []
     for (dl, dr, mode, seed) in job:
         r = run(env, m, seed, dl, dr, exec_every=args.exec_every, jitter=args.jitter, mode=mode, use_phase=shp.get("use_phase", True))

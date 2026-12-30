@@ -1,3 +1,11 @@
+/home/user/venv311/lib/python3.11/site-packages/glfw/__init__.py:921: GLFWError: (65550) b'X11: The DISPLAY environment variable is missing'
+  warnings.warn(message, GLFWError)
+/home/user/venv311/lib/python3.11/site-packages/glfw/__init__.py:921: GLFWError: (65550) b'X11: The DISPLAY environment variable is missing'
+  warnings.warn(message, GLFWError)
+/home/user/venv311/lib/python3.11/site-packages/glfw/__init__.py:921: GLFWError: (65550) b'X11: The DISPLAY environment variable is missing'
+  warnings.warn(message, GLFWError)
+/home/user/venv311/lib/python3.11/site-packages/glfw/__init__.py:921: GLFWError: (65550) b'X11: The DISPLAY environment variable is missing'
+  warnings.warn(message, GLFWError)
 independent rows = left delay, cols = right delay (steps of 20 ms): [0, 5, 10, 15]
   L= 0   44.0   40.0   40.0   23.0
   L= 5   53.0   45.0   39.0   23.0

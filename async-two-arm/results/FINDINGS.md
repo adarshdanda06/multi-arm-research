@@ -1,34 +1,28 @@
-# Per-arm inference delay in a two-arm handover (simulation only), Dec 29 2026
+# Per-arm inference delay in two-arm policies (simulation only), Dec 29 2026
 
-Setup: ALOHA transfer-cube in MuJoCo (gym-aloha, end-effector control). A small action-chunking
-MLP policy (chunk 20, new chunk every 10 steps at 50 Hz) was trained on CPU by behavior cloning
-from 141 successful scripted handovers. The policy gets no episode clock, so it must react to state.
-Each arm has its own inference stream with its own delay. "Aligned" makes both arms switch to new
-chunks together, when the slower arm's answer lands.
+Setup: ALOHA tasks in MuJoCo (gym-aloha, end-effector control): cube handover and peg insertion.
+Small action-chunking MLP policies (chunk of 20 actions at 50 Hz) trained on CPU by behavior
+cloning from filtered scripted demos (141 handover, 470 insertion). No episode clock in the input.
+Each arm has its own inference stream and delay (0 to 15 steps = 0 to 300 ms). "Aligned" makes both
+arms switch chunks together, when the slower arm's answer lands. 100 test seeds per cell, so the
+standard error is about 5 points.
 
-Handover success, 100 test seeds per cell (rows: left delay, cols: right delay, in 20 ms steps).
-Standard error is about 5 points per cell.
+## Main result: the drops came from chunks running out, not from delay or desync
+With a new chunk every 10 steps, a 15-step delay means the arm runs past the end of its 20-action
+chunk (10 + 15 > 20) and holds still. That caused every large drop:
+- insertion, right delay 15: 0-1% (vs 41% with no delay)
+- handover, right delay 15: 20-26% (vs 44%)
+With a new chunk every 5 steps (5 + 15 <= 20, so chunks never run out), all cells sit inside noise:
+- insertion: 28-36% for every delay pair and both modes
+- handover: 36-47% for every delay pair and both modes
+So for these policies, up to 300 ms of delay and up to 300 ms of difference between the arms
+costs nothing measurable, as long as each arm's chunk covers the delay. This matches the advice in
+Kurapati et al. (NeurIPS 2026) to check action coverage against delay first.
 
-Independent streams
-          R=0   R=5   R=10  R=15
-  L=0     44    40    40    23
-  L=5     53    45    39    23
-  L=10    45    44    38    20
-  L=15    42    48    40    26
+An earlier note (handover only, chunk every 10 steps) said the picking arm's delay mattered and that
+making arms wait hurt. Both effects were this coverage artifact.
 
-Aligned (arms wait for each other)
-          R=0   R=5   R=10  R=15
-  L=0     44    45    38    26
-  L=5     45    45    38    26
-  L=10    38    38    38    26
-  L=15    26    26    26    26
+Runs: handover 20261229-194451 (every 10) and 20261229-205623 (every 5);
+insertion 20261229-204837 (every 10) and 20261229-205226 (every 5). See runs/index.jsonl.
 
-What it shows
-1. Success depends almost entirely on the right arm's delay, the arm that picks up the cube.
-   Delay on the receiving left arm barely matters.
-2. No extra penalty from the arms being out of sync: L=0,R=15 (23) vs L=15,R=15 (26).
-3. Making the arms wait for each other hurts when only one arm is slow:
-   L=15,R=0 drops from 42 (independent) to 26 (aligned).
-
-Caveats: one task, one small policy, one training seed; the handover meeting point is fixed, so
-the receiving arm needs little feedback. A tightly coupled task (ALOHA insertion) is the next test.
+Caveats: small MLP policies with about 35-45% base success; quasi-static tasks; one training seed.
