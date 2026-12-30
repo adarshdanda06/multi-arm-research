@@ -26,3 +26,15 @@ Runs: handover 20261229-194451 (every 10) and 20261229-205623 (every 5);
 insertion 20261229-204837 (every 10) and 20261229-205226 (every 5). See runs/index.jsonl.
 
 Caveats: small MLP policies with about 35-45% base success; quasi-static tasks; one training seed.
+
+## Coverage sweep (Dec 30): when exactly do chunks run out?
+Handover, six policies (chunk length 10, 20, 30 actions; two training seeds for 10 and 30, two for 20),
+replan every 5 or 10 steps, the same delay on both arms from 0 to 600 ms, 50 test seeds per policy and cell.
+Run 20261230-020440-coverage-95e572, figure `figures/coverage.png`.
+
+- When delay + replan interval fits inside the chunk: 41.3% success (2,100 episodes).
+- When it does not, so the arm runs out of actions and holds still: 19.2% (2,100 episodes).
+- Each drop lines up with the predicted point (dashed lines), e.g. chunk 20, replan 200 ms:
+  41% at 200 ms delay, 20% at 300 ms; chunk 30, replan 200 ms: 41% at 400 ms, 23% at 500 ms.
+- Inside the covered region there is a smaller, gradual loss at long delays (chunk 20, replan 100 ms:
+  48% at 0 ms to 34% at 400 ms), which is the cost of acting on older observations.
