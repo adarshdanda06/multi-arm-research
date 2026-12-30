@@ -1,0 +1,14 @@
+{
+ "insertion|H20|s0|e10|d0|st0": 0.41,
+ "insertion|H20|s0|e10|d0|st1": 0.41,
+ "insertion|H20|s0|e10|d10|st0": 0.35,
+ "insertion|H20|s0|e10|d10|st1": 0.27,
+ "insertion|H20|s0|e10|d15|st0": 0.01,
+ "insertion|H20|s0|e10|d15|st1": 0.0,
+ "insertion|H20|s0|e10|d20|st0": 0.0,
+ "insertion|H20|s0|e10|d20|st1": 0.0,
+ "insertion|H20|s0|e10|d25|st0": 0.0,
+ "insertion|H20|s0|e10|d25|st1": 0.0,
+ "insertion|H20|s0|e10|d30|st0": 0.0,
+ "insertion|H20|s0|e10|d30|st1": 0.0
+}

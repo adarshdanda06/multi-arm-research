@@ -51,3 +51,12 @@ per cell (run 20261230-021000-coverage-5d4e02):
 Consistent gain of 4 to 7 points once chunks run out (pooled over 300-600 ms: 21% vs 26%,
 about 1.7 standard errors), so promising but not yet conclusive. Needs more seeds and the
 insertion task.
+
+Insertion check (run 20261230-021252-coverage-14afdc, 100 episodes per cell, chunk 20, replan 200 ms):
+
+  delay (ms)      0    200   300   400   500   600
+  hold still     41     35     1     0     0     0
+  slow playback  41     27     0     0     0     0
+
+Slow playback does not help insertion: once the peg arm's chunk runs out, the insertion fails either
+way. So the playback fix is handover-only so far.

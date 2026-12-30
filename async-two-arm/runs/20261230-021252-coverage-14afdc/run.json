@@ -1,0 +1,51 @@
+{
+  "run_id": "20261230-021252-coverage-14afdc",
+  "kind": "coverage",
+  "config": {
+    "policy_runs": [
+      "20261229-204252-policy-35104d"
+    ],
+    "delays": [
+      0,
+      10,
+      15,
+      20,
+      25,
+      30
+    ],
+    "exec_every": [
+      10
+    ],
+    "seeds": 100,
+    "workers": 4,
+    "stretch": [
+      0,
+      1
+    ]
+  },
+  "env": {
+    "python": "3.11.18 (main, Oct 26 2026, 15:28:55) [GCC 13.3.0]",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "argv": [
+      "sweep_coverage.py",
+      "--policy_runs",
+      "20261229-204252-policy-35104d",
+      "--exec_every",
+      "10",
+      "--delays",
+      "0",
+      "10",
+      "15",
+      "20",
+      "25",
+      "30",
+      "--stretch",
+      "0",
+      "1",
+      "--seeds",
+      "100"
+    ],
+    "pip_freeze": []
+  },
+  "started": "2026-12-30T02:12:52+0000"
+}
